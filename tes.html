@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benang Jemari - Sepatu & Sandal Berkualitas</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Menggunakan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDF8F5; /* Warna latar belakang yang lembut */
+            scroll-behavior: smooth; /* Efek scroll halus */
+        }
+        /* Kustomisasi warna tema Benang Jemari */
+        .brand-color { color: #8B4513; } /* Coklat Kopi */
+        .brand-bg { background-color: #8B4513; }
+        .brand-bg-light { background-color: #D2B48C; } /* Tan */
+        .brand-text-dark { color: #5C3317; } /* Coklat tua */
+        
+        /* Style untuk notifikasi */
+        #notification {
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        
+        /* Style untuk kategori (tidak lagi butuh 'active' state) */
+        .category-card {
+             transition: all 0.3s ease;
+        }
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Style untuk modal (umum) */
+        .modal.hidden {
+            display: none;
+        }
+        .modal .modal-content-side {
+            transition: transform 0.3s ease-out;
+        }
+         .modal .modal-content-center {
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .modal .modal-overlay {
+            transition: opacity 0.3s ease-out;
+        }
+
+        /* Mencegah scroll di body saat modal terbuka */
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        /* Merapikan teks deskripsi di modal */
+        #modal-product-description {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- ===== Header Section ===== -->
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-2 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="flex items-center">
+                <img src="Gambar/logo.png" alt="Logo Benang Jemari" class="h-20 w-auto object-contain">
+            </a>
+
+            <!-- Menu Navigasi (Desktop) -->
+            <ul class="hidden md:flex items-center space-x-8">
+                <li><a href="#" class="hover:brand-color transition-colors duration-300">Beranda</a></li>
+                <li><a href="#kategori" class="hover:brand-color transition-colors duration-300">Kategori</a></li>
+                <li><a href="#unggulan" class="hover:brand-color transition-colors duration-300">Produk</a></li>
+                <li><a href="#kontak" class="hover:brand-color transition-colors duration-300">Kontak</a></li>
+            </ul>
+
+            <!-- Ikon Keranjang (Desktop) -->
+            <div class="hidden md:flex items-center">
+                <button id="cart-btn-desktop" class="relative hover:brand-color transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+            </div>
+
+            <!-- Tombol Menu (Mobile) -->
+            <div class="md:hidden flex items-center space-x-4">
+                 <button id="cart-btn-mobile" class="relative hover:brand-color transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                    <span id="mobile-cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+                <button id="hamburger-btn" class="text-gray-700 focus:outline-none">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Menu Navigasi (Mobile) -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <ul class="flex flex-col space-y-4">
+                <li><a href="#" class="block hover:brand-color transition-colors duration-300">Beranda</a></li>
+                <li><a href="#kategori" class="block hover:brand-color transition-colors duration-300">Kategori</a></li>
+                <li><a href="#unggulan" class="block hover:brand-color transition-colors duration-300">Produk</a></li>
+                <li><a href="#kontak" class="block hover:brand-color transition-colors duration-300">Kontak</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <!-- ===== Banner Utama (Hero Section) ===== -->
+        <section class="relative h-[60vh] md:h-[80vh] bg-cover bg-center" style="background-image: url('Gambar/tampilanawal.jpg');">
+            <div class="absolute inset-0 bg-black/40"></div>
+            <div class="relative container mx-auto px-6 h-full flex flex-col justify-center items-start text-white">
+                <h1 class="text-4xl md:text-6xl font-bold leading-tight">Langkah Nyaman, Gaya Menawan</h1>
+                <p class="mt-4 text-lg md:text-xl max-w-lg">Temukan koleksi sepatu dan sandal pilihan yang dibuat dengan cinta dan ketelitian.</p>
+                <a href="#unggulan" class="mt-8 brand-bg text-white font-bold py-3 px-8 rounded-lg text-lg hover:opacity-90 transition-opacity duration-300 shadow-lg">
+                    Lihat Produk
+                </a>
+            </div>
+        </section>
+
+        <!-- ===== Kategori Produk Section ===== -->
+        <section id="kategori" class="py-16 md:py-24">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold brand-text-dark mb-2">Jelajahi Kategori</h2>
+                <p class="text-gray-600 mb-12 max-w-2xl mx-auto">Dari sandal santai hingga sepatu formal, kami punya semuanya.</p>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+                    <!-- Kategori Card "Semua" -->
+                    <a href="#unggulan" class="category-card group bg-white rounded-xl shadow-md overflow-hidden block">
+                        <div class="relative">
+                            <img src="Gambar/tampilanawal.jpg" alt="Semua Produk" class="w-full h-40 md:h-56 object-cover transform group-hover:scale-110 transition-transform duration-300" onerror="this.onerror=null;this.src='https://placehold.co/600x400/E6D8C6/8B4513?text=Semua+Produk';">
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+                        </div>
+                        <div class="p-4 md:p-6">
+                            <h3 class="text-lg md:text-xl font-semibold brand-text-dark">Semua Produk</h3>
+                        </div>
+                    </a>
+                     <!-- Kategori Card "Wanita" -->
+                    <a href="#wanita" class="category-card group bg-white rounded-xl shadow-md overflow-hidden block">
+                        <div class="relative">
+                            <img src="Gambar/wanita.jpg" alt="Sandal Wanita" class="w-full h-40 md:h-56 object-cover transform group-hover:scale-110 transition-transform duration-300" onerror="this.onerror=null;this.src='https://placehold.co/600x400/E6D8C6/8B4513?text=Sandal+Wanita';">
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+                        </div>
+                        <div class="p-4 md:p-6">
+                            <h3 class="text-lg md:text-xl font-semibold brand-text-dark">Sandal Wanita</h3>
+                        </div>
+                    </a>
+                    <!-- Kategori Card "Pria" -->
+                    <a href="#pria" class="category-card group bg-white rounded-xl shadow-md overflow-hidden block">
+                        <div class="relative">
+                           <img src="Gambar/pria.jpg" alt="Sepatu Pria" class="w-full h-40 md:h-56 object-cover transform group-hover:scale-110 transition-transform duration-300" onerror="this.onerror=null;this.src='https://placehold.co/600x400/E6D8C6/8B4513?text=Sepatu+Pria';">
+                           <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+                        </div>
+                        <div class="p-4 md:p-6">
+                            <h3 class="text-lg md:text-xl font-semibold brand-text-dark">Sepatu Pria</h3>
+                        </div>
+                    </a>
+                    <!-- Kategori Card "Anak" -->
+                    <a href="#anak" class="category-card group bg-white rounded-xl shadow-md overflow-hidden block">
+                        <div class="relative">
+                           <img src="Gambar/anak.jpg" alt="Sandal Anak" class="w-full h-40 md:h-56 object-cover transform group-hover:scale-110 transition-transform duration-300" onerror="this.onerror=null;this.src='https://placehold.co/600x400/E6D8C6/8B4513?text=Sandal+Anak';">
+                           <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+                        </div>
+                        <div class="p-4 md:p-6">
+                            <h3 class="text-lg md:text-xl font-semibold brand-text-dark">Sandal Anak</h3>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Produk Unggulan (Semua Produk) Section ===== -->
+        <section id="unggulan" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-bold brand-text-dark text-center mb-12">Semua Produk</h2>
+                <div id="product-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+                    <!-- Semua produk akan ditampilkan di sini oleh JavaScript -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- ===== Produk Wanita Section ===== -->
+        <section id="wanita" class="py-16 md:py-24 bg-gray-50">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-bold brand-text-dark text-center mb-12">Koleksi Wanita</h2>
+                <div id="wanita-product-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+                    <!-- Produk wanita akan ditampilkan di sini oleh JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Produk Pria Section ===== -->
+        <section id="pria" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-bold brand-text-dark text-center mb-12">Koleksi Pria</h2>
+                <div id="pria-product-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+                    <!-- Produk pria akan ditampilkan di sini oleh JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Produk Anak Section ===== -->
+        <section id="anak" class="py-16 md:py-24 bg-gray-50">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-bold brand-text-dark text-center mb-12">Koleksi Anak</h2>
+                <div id="anak-product-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+                    <!-- Produk anak akan ditampilkan di sini oleh JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== Footer Section ===== -->
+    <footer id="kontak" class="brand-bg-light py-12">
+        <div class="container mx-auto px-6 text-center brand-text-dark">
+            <h3 class="text-2xl font-bold">Benang Jemari</h3>
+            <p class="mt-4 max-w-md mx-auto">Jl. Kenangan Indah No. 123, Jakarta, Indonesia</p>
+            <p>Email: halo@benangjemari.com | Telp: (021) 123-4567</p>
+            
+            <div class="flex justify-center space-x-6 mt-8">
+                <a href="#" class="hover:opacity-75 transition-opacity"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+                <a href="#" class="hover:opacity-75 transition-opacity"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-facebook"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+                <a href="#" class="hover:opacity-75 transition-opacity"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-twitter"><path d="M22 4s-.7 2.1-2 3.4c1.6 1.4 2.8 3.2 3 5.2-9.7 1.2-12.4-6.2-12.4-6.2s-2.8 1.1-4.4 2.1c-2.8-1-5.6-3.7-5.6-3.7s-1.4 2.1.8 4.4c-1.3.5-2.9-.1-2.9-.1s.1 1.4.9 2.1c-1.3.1-2.3-.2-2.3-.2s.4 1.1 1.8 1.8c-3.2 3.7-7.2 4.4-7.2 4.4s5.2 2.1 10.2 0c5.1-1.1 8.2-5.2 8.2-5.2s-1.8 1.4-3.5 1.4c2.6-.9 4.4-3.2 4.4-3.2z"/></svg></a>
+            </div>
+
+            <div class="border-t border-gray-400/50 mt-8 pt-6 text-sm">
+                <p>&copy; 2024 Benang Jemari. Hak Cipta Dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notifikasi "Tambah ke Keranjang" -->
+    <div id="notification" class="fixed bottom-5 right-5 bg-green-500 text-white py-3 px-6 rounded-lg shadow-lg opacity-0 transform translate-y-10 z-[60]">
+        Produk ditambahkan ke keranjang!
+    </div>
+
+    <!-- ===== Modal Keranjang Belanja ===== -->
+    <div id="cart-modal" class="modal hidden fixed inset-0 z-50">
+        <!-- Overlay -->
+        <div id="cart-overlay" class="modal-overlay fixed inset-0 bg-black/50 opacity-0"></div>
+        
+        <!-- Konten Modal -->
+        <div class="modal-content-side bg-white h-full w-full max-w-md ml-auto transform translate-x-full shadow-xl flex flex-col">
+            <!-- Header Modal -->
+            <div class="flex justify-between items-center p-4 border-b">
+                <h2 class="text-xl font-bold brand-text-dark">Keranjang Anda</h2>
+                <button id="close-cart-btn" class="text-gray-500 hover:text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            
+            <!-- Daftar Item Keranjang -->
+            <div id="cart-items" class="flex-grow p-4 overflow-y-auto">
+                <!-- Item keranjang akan di-render di sini -->
+            </div>
+            
+            <!-- Footer Modal -->
+            <div class="p-4 border-t bg-gray-50">
+                <div class="flex justify-between items-center font-bold text-lg">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">Rp 0</span>
+                </div>
+                <button class="w-full mt-4 brand-bg text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity">
+                    Lanjut ke Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal Detail Produk ===== -->
+    <div id="product-detail-modal" class="modal hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <!-- Overlay -->
+        <div id="product-detail-overlay" class="modal-overlay fixed inset-0 bg-black/60 opacity-0"></div>
+
+        <!-- Konten Modal -->
+        <div class="modal-content-center bg-white rounded-xl shadow-2xl w-full max-w-lg mx-auto transform scale-95 opacity-0 overflow-hidden relative">
+            <button id="close-product-detail-btn" class="absolute top-3 right-3 text-gray-400 hover:text-gray-800 bg-gray-100/50 rounded-full p-1 z-10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <div>
+                <img id="modal-product-image" src="" alt="Detail Produk" class="w-full h-64 object-cover">
+            </div>
+            <div class="p-6">
+                <h2 id="modal-product-name" class="text-2xl font-bold brand-text-dark"></h2>
+                <p id="modal-product-price" class="text-xl font-semibold brand-color mt-2"></p>
+                <p id="modal-product-description" class="text-gray-600 mt-4"></p>
+                <button id="modal-add-to-cart-btn" class="w-full mt-6 brand-bg text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity">
+                    + Tambah ke Keranjang
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // === DATA PRODUK (dengan deskripsi) ===
+            const products = [
+                { id: 1, name: 'MIRAA Ayla Sandal Heels', price: 250000, category: 'wanita', image: 'Gambar/id1.png', tag: 'BARU', description: '- Kondisi : 100% Baru, Empuk, Berkualitas Tinggi\n- Bahan : Kulit Sintetis Premium\n- Sol : Non-slip sol\n- Warna : Black / Beige / Cherry / Silver / Wine\n- Tinggi heels : 7 cm' },
+                { id: 2, name: 'PANARYBODY Sepatu Sneakers Pria', price: 210000, category: 'pria', image: 'Gambar/id2.png', tag: 'BEST SELLER', description: 'Rincian Ukuran Insole:\n- 39 = 24.5 cm \n- 40 = 25 cm \n- 41 = 25.5 cm\n- 42 = 26 cm\n- 43 = 26.5 cm\n- 44 = 27 cm.' },
+                { id: 3, name: 'Boys Buckle Slides', price: 194000, category: 'anak', image: 'Gambar/id3.png', tag: null, description: 'BAHAN: 100% bahan sintetis, sol luar 70% bahan sintetis / 30% bahan daur ulang, produk import\n- PENUTUPAN: Gaya slip-on yang mudah dipakai, tali gesper yang dapat disesuaikan\n- FITUR: Bagian atas bahan sintetis yang ringan dan tahan lama, desain sporty yang nyaman' },
+                { id: 4, name: 'SS&C-Sandal Pria Outdoor​ Sandal Pria', price: 127000, category: 'pria', image: 'Gambar/id4.png', tag: null, description: '39 = 24.5cm Panjang kaki: 24.1~24.5cm\n- 40 = 25.0cm Panjang kaki: 24.6~25.0cm\n- 41 = 25.5cm Panjang kaki: 25.1~25.5cm\n- 42 = 26.0cm Panjang kaki: 25.6~25.0cm\n- 43 = 26,5cm Panjang kaki: 26.1~26.5cm\n- 44 = 27.0cm Panjang kaki: 26.6~26.0cm' },
+                { id: 5, name: 'Heylocal Frayme Sandal', price: 479000, category: 'wanita', image: 'Gambar/id5.png', tag: null, description: 'Size Chart :\n- Sandal Slip-On\n- 36= 23,0 cm\n- 37= 23,6 cm\n- 38= 24,2 cm\n- 39= 24,8 cm\n- 40= 25,4 cm' },
+                { id: 6, name: 'Navara Footwear - Sandal Kulit Casual Pria Full Black', price: 179000, category: 'pria', image: 'Gambar/id6.png', tag: null, description: 'Spesifikasi Produk  :\n- >  Upper : Faux Leather\n- >  Ukuran : 39, 40, 41, 42, 43\n- >  Outsole : Phylon + Rubber' },
+                { id: 7, name: 'Sandal Anak One Piece Terbaru Model Terbaru Sandal Anak Anti Slip Sol Tebal"', price: 29000, category: 'anak', image: 'Gambar/id7.png', tag: 'BARU', description: 'Ukuran :(18-22) (24 - 29)  (30 - 35)\n- Insole kurang lebih :\n-  18-19 :  12cm\n- 20-21  : 13cm\n- 22-23 :  14cm\n- 24-25 :  15,5cm\n- 26-27 :  17 cm\n- 28-29 :  17,5cm\n- 30-31 :  18 cm\n- 32-33 :  19 cm\n- 34-35 :  20 cm' },
+                { id: 8, name: 'Havaianas 4896 Flash Urban Plus Green Olive - Sandal Wanita', price: 434000, category: 'wanita', image: 'Gambar/id8.png', tag: null, description: 'Size Chart Brazil Women\n- Size 35/36 : 22.4 to 23.6 cm\n- Size 37/38 : 23.7 to 25.0 cm\n- Size 39/40 : 25.1 to 26.3 cm\n- Size 41/42 : 26.4 to 27.6 cm' },
+            ];
+
+            // === ELEMEN DOM ===
+            const productListContainer = document.getElementById('product-list');
+            const wanitaProductListContainer = document.getElementById('wanita-product-list');
+            const priaProductListContainer = document.getElementById('pria-product-list');
+            const anakProductListContainer = document.getElementById('anak-product-list');
+            
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const notificationElement = document.getElementById('notification');
+            
+            // Elemen Keranjang
+            const cartCountElements = [document.getElementById('cart-count'), document.getElementById('mobile-cart-count')];
+            const cartModal = document.getElementById('cart-modal');
+            const cartOverlay = document.getElementById('cart-overlay');
+            const closeCartBtn = document.getElementById('close-cart-btn');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartSubtotalElement = document.getElementById('cart-subtotal');
+            const cartBtns = [document.getElementById('cart-btn-desktop'), document.getElementById('cart-btn-mobile')];
+
+            // Elemen Detail Produk
+            const productDetailModal = document.getElementById('product-detail-modal');
+            const productDetailOverlay = document.getElementById('product-detail-overlay');
+            const productDetailContent = productDetailModal.querySelector('.modal-content-center');
+            const closeProductDetailBtn = document.getElementById('close-product-detail-btn');
+            const modalAddToCartBtn = document.getElementById('modal-add-to-cart-btn');
+
+            // === STATE APLIKASI ===
+            let cart = [];
+
+            // === FUNGSI-FUNGSI ===
+
+            const formatRupiah = (number) => {
+                return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+            };
+            
+            // Fungsi untuk menampilkan produk di kontainer tertentu
+            function renderProducts(container, productsToRender) {
+                if (!container) return; // Guard clause
+                container.innerHTML = '';
+                if (productsToRender.length === 0) {
+                    container.innerHTML = `<p class="col-span-full text-center text-gray-500">Tidak ada produk dalam kategori ini.</p>`;
+                    return;
+                }
+                productsToRender.forEach(product => {
+                    const tagHtml = product.tag ? `<span class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-md z-10">${product.tag}</span>` : '';
+                    const productCard = `
+                        <div class="bg-white rounded-xl shadow-sm overflow-hidden group flex flex-col cursor-pointer" data-product-id="${product.id}">
+                            <div class="relative overflow-hidden product-card-clickable">
+                                <img src="${product.image}" alt="${product.name}" class="w-full h-auto object-cover aspect-square transition-transform duration-300 group-hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/400x400/F5F5F5/8B4513?text=Gambar+Rusak';">
+                                ${tagHtml}
+                            </div>
+                            <div class="p-4 flex flex-col flex-grow">
+                                <div class="product-card-clickable flex-grow">
+                                    <h3 class="font-semibold text-base brand-text-dark truncate">${product.name}</h3>
+                                    <p class="text-gray-800 font-bold mt-1">${formatRupiah(product.price)}</p>
+                                </div>
+                                <button data-product-id="${product.id}" class="add-to-cart-btn mt-4 w-full brand-bg text-white font-semibold py-2 px-4 rounded-lg hover:opacity-90 transition-opacity duration-300 text-sm z-20 relative">
+                                    + Keranjang
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += productCard;
+                });
+            }
+
+            // === FUNGSI KERANJANG ===
+            function renderCart() {
+                cartItemsContainer.innerHTML = '';
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-center text-gray-500">Keranjang Anda kosong.</p>';
+                } else {
+                    cart.forEach(item => {
+                        const cartItemHTML = `
+                            <div class="flex items-center space-x-4 mb-4" data-product-id="${item.id}">
+                                <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded-md" onerror="this.onerror=null;this.src='https://placehold.co/80x80/F5F5F5/8B4513?text=...';">
+                                <div class="flex-grow">
+                                    <p class="font-semibold">${item.name}</p>
+                                    <p class="text-sm text-gray-600">${formatRupiah(item.price)}</p>
+                                    <div class="flex items-center mt-2">
+                                        <button class="quantity-change bg-gray-200 px-2 rounded-l" data-action="decrease">-</button>
+                                        <span class="px-3">${item.quantity}</span>
+                                        <button class="quantity-change bg-gray-200 px-2 rounded-r" data-action="increase">+</button>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                     <p class="font-bold">${formatRupiah(item.price * item.quantity)}</p>
+                                     <button class="remove-item text-red-500 hover:text-red-700 text-sm mt-1">Hapus</button>
+                                </div>
+                            </div>
+                        `;
+                        cartItemsContainer.innerHTML += cartItemHTML;
+                    });
+                }
+                updateCartSubtotal();
+                updateCartCount();
+            }
+
+            function addToCart(productId) {
+                const product = products.find(p => p.id === productId);
+                const existingItem = cart.find(item => item.id === productId);
+
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cart.push({ ...product, quantity: 1 });
+                }
+                
+                renderCart();
+                showNotification();
+            }
+
+            function updateQuantity(productId, action) {
+                const item = cart.find(i => i.id === productId);
+                if (!item) return;
+
+                if (action === 'increase') item.quantity++;
+                else if (action === 'decrease') {
+                    item.quantity--;
+                    if (item.quantity <= 0) {
+                        removeFromCart(productId);
+                        return;
+                    }
+                }
+                renderCart();
+            }
+
+            function removeFromCart(productId) {
+                cart = cart.filter(item => item.id !== productId);
+                renderCart();
+            }
+
+            function updateCartCount() {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCountElements.forEach(el => {
+                    el.textContent = totalItems;
+                    el.classList.add('transform', 'scale-125', 'transition-transform', 'duration-200');
+                    setTimeout(() => { el.classList.remove('transform', 'scale-125'); }, 200);
+                });
+            }
+
+            function updateCartSubtotal() {
+                const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                cartSubtotalElement.textContent = formatRupiah(subtotal);
+            }
+            
+            function showNotification() {
+                notificationElement.classList.remove('opacity-0', 'translate-y-10');
+                setTimeout(() => {
+                    notificationElement.classList.add('opacity-0', 'translate-y-10');
+                }, 2000);
+            }
+
+            function openCart() {
+                cartModal.classList.remove('hidden');
+                document.body.classList.add('modal-open');
+                setTimeout(() => {
+                    cartOverlay.classList.remove('opacity-0');
+                    cartModal.querySelector('.modal-content-side').classList.remove('translate-x-full');
+                }, 10);
+            }
+            
+            function closeCart() {
+                cartOverlay.classList.add('opacity-0');
+                cartModal.querySelector('.modal-content-side').classList.add('translate-x-full');
+                setTimeout(() => {
+                    cartModal.classList.add('hidden');
+                    if (!productDetailModal.classList.contains('hidden')) return;
+                    document.body.classList.remove('modal-open');
+                }, 300);
+            }
+
+             // === FUNGSI DETAIL PRODUK ===
+            function openProductModal(productId) {
+                const product = products.find(p => p.id === parseInt(productId));
+                if (!product) return;
+
+                // Populate modal content
+                const modalImage = document.getElementById('modal-product-image');
+                modalImage.src = product.image;
+                modalImage.onerror = () => { modalImage.src = 'https://placehold.co/600x400/F5F5F5/8B4513?text=Gambar+Rusak'; };
+                document.getElementById('modal-product-name').textContent = product.name;
+                document.getElementById('modal-product-price').textContent = formatRupiah(product.price);
+                document.getElementById('modal-product-description').textContent = product.description;
+                modalAddToCartBtn.dataset.productId = product.id;
+
+                // Show modal
+                productDetailModal.classList.remove('hidden');
+                document.body.classList.add('modal-open');
+                setTimeout(() => {
+                    productDetailOverlay.classList.remove('opacity-0');
+                    productDetailContent.classList.remove('opacity-0', 'scale-95');
+                }, 10);
+            }
+
+            function closeProductModal() {
+                productDetailOverlay.classList.add('opacity-0');
+                productDetailContent.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    productDetailModal.classList.add('hidden');
+                     if (cartModal.classList.contains('hidden')) {
+                         document.body.classList.remove('modal-open');
+                    }
+                }, 300);
+            }
+
+
+            // === EVENT LISTENERS ===
+            
+            // Handler tunggal untuk klik pada produk (Add to cart / Detail)
+            const handleProductClick = (event) => {
+                const target = event.target;
+                if (target.classList.contains('add-to-cart-btn')) {
+                    const productId = parseInt(target.dataset.productId);
+                    addToCart(productId);
+                } else if (target.closest('.product-card-clickable')) {
+                    const productCard = target.closest('[data-product-id]');
+                    const productId = productCard.dataset.productId;
+                    openProductModal(productId);
+                }
+            };
+            
+            // Terapkan handler ke semua kontainer produk
+            [productListContainer, wanitaProductListContainer, priaProductListContainer, anakProductListContainer].forEach(container => {
+                if (container) {
+                    container.addEventListener('click', handleProductClick);
+                }
+            });
+            
+            // Hapus event listener untuk kategori karena sudah ditangani oleh <a> href
+            
+            hamburgerBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            cartBtns.forEach(btn => btn.addEventListener('click', openCart));
+            closeCartBtn.addEventListener('click', closeCart);
+            cartOverlay.addEventListener('click', closeCart);
+            cartItemsContainer.addEventListener('click', (event) => {
+                 const target = event.target;
+                const cartItemDiv = target.closest('[data-product-id]');
+                if (!cartItemDiv) return;
+
+                const productId = parseInt(cartItemDiv.dataset.productId);
+                
+                if (target.classList.contains('quantity-change')) {
+                    const action = target.dataset.action;
+                    updateQuantity(productId, action);
+                }
+
+                if (target.classList.contains('remove-item')) {
+                    removeFromCart(productId);
+                }
+            });
+
+            // Listeners for Product Detail Modal
+            closeProductDetailBtn.addEventListener('click', closeProductModal);
+            productDetailOverlay.addEventListener('click', closeProductModal);
+            modalAddToCartBtn.addEventListener('click', (event) => {
+                const productId = parseInt(event.target.dataset.productId);
+                addToCart(productId);
+                closeProductModal(); // Optionally close modal after adding to cart
+            });
+
+
+            // === INISIALISASI HALAMAN ===
+            
+            // 1. Render semua produk di bagiannya masing-masing
+            renderProducts(productListContainer, products);
+            renderProducts(wanitaProductListContainer, products.filter(p => p.category === 'wanita'));
+            renderProducts(priaProductListContainer, products.filter(p => p.category === 'pria'));
+            renderProducts(anakProductListContainer, products.filter(p => p.category === 'anak'));
+
+            // 2. Render keranjang belanja (awalnya kosong)
+            renderCart();
+        });
+    </script>
+</body>
+</html>
+
